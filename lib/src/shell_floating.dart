@@ -34,6 +34,9 @@ class ShellFloating extends StatelessWidget {
       child: child,
       builder: (context, shown, child) {
         if (shown.isEmpty) return child;
+        // Over the keyboard: one at the bottom sits above it, not under it.
+        final media = MediaQuery.of(context);
+        final keyboard = media.viewInsets.bottom;
         final places = <Alignment, List<ShellContent>>{};
         for (final c in shown.all) {
           (places[ShellRegistry.i.alignmentOf(c)] ??= []).add(c);
@@ -42,25 +45,36 @@ class ShellFloating extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             child,
-            for (final MapEntry(key: at, value: contents) in places.entries)
-              // Keyed by its place, so a place coming or going leaves the others' contents as they are.
-              Align(
-                key: ValueKey(at),
-                alignment: at,
-                child: SafeArea(
-                  top: safeArea,
-                  bottom: safeArea,
-                  left: safeArea,
-                  right: safeArea,
-                  child: ShellGroup(
-                    shown: ShellShown(all: contents, leaving: shown.leaving, onGone: shown.onGone),
-                    layout: layout,
-                    builder: builder,
-                    stackOffset: stackOffset,
-                    alignment: at,
-                  ),
+            Padding(
+              padding: EdgeInsets.only(bottom: keyboard),
+              child: MediaQuery(
+                data: media.removeViewInsets(removeBottom: true).removePadding(removeBottom: keyboard > 0),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    for (final MapEntry(key: at, value: contents) in places.entries)
+                      // Keyed by its place, so a place coming or going leaves the others' contents as they are.
+                      Align(
+                        key: ValueKey(at),
+                        alignment: at,
+                        child: SafeArea(
+                          top: safeArea,
+                          bottom: safeArea,
+                          left: safeArea,
+                          right: safeArea,
+                          child: ShellGroup(
+                            shown: ShellShown(all: contents, leaving: shown.leaving, onGone: shown.onGone),
+                            layout: layout,
+                            builder: builder,
+                            stackOffset: stackOffset,
+                            alignment: at,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
+            ),
           ],
         );
       },

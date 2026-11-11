@@ -36,7 +36,11 @@ class _ShellEntryState extends State<ShellEntry> with TickerProviderStateMixin i
 
   /// Its way in (forward) and out (reverse); null for one that comes and goes at once.
   late final AnimationController? _in = _r.animates(_c)
-      ? (AnimationController(vsync: this, duration: _c.transitionDuration ?? _r.transitionDuration)
+      ? (AnimationController(
+            vsync: this,
+            duration: _c.transitionDuration ?? _r.transitionDuration,
+            reverseDuration: _c.transitionReverseDuration,
+          )
           ..addStatusListener(_settled)
           ..forward())
       : null;
@@ -122,7 +126,11 @@ class _ShellEntryState extends State<ShellEntry> with TickerProviderStateMixin i
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) _in?.duration = Duration.zero;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _in
+        ?..duration = Duration.zero
+        ..reverseDuration = Duration.zero;
+    }
   }
 
   @override

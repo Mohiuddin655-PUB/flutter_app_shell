@@ -36,6 +36,7 @@ class ShellContent {
     this.transition,
     this.transitionBuilder,
     this.transitionDuration,
+    this.transitionReverseDuration,
     this.transitionCurve,
     this.alignment,
     this.dismissible = false,
@@ -94,6 +95,9 @@ class ShellContent {
 
   /// How long its way in (and out) takes, and its curve; null takes the shell's.
   final Duration? transitionDuration;
+
+  /// How long its way out takes, when not as long as its way in.
+  final Duration? transitionReverseDuration;
   final Curve? transitionCurve;
 
   /// Where it sits in its slot (a bottom sheet at the bottom of the modal slot); null takes the slot's own place.
@@ -132,6 +136,7 @@ class ShellContent {
     ShellTransition? transition,
     ShellTransitionBuilder? transitionBuilder,
     Duration? transitionDuration,
+    Duration? transitionReverseDuration,
     Curve? transitionCurve,
     Alignment? alignment,
     bool? dismissible,
@@ -155,6 +160,7 @@ class ShellContent {
     transition: transition ?? this.transition,
     transitionBuilder: transitionBuilder ?? this.transitionBuilder,
     transitionDuration: transitionDuration ?? this.transitionDuration,
+    transitionReverseDuration: transitionReverseDuration ?? this.transitionReverseDuration,
     transitionCurve: transitionCurve ?? this.transitionCurve,
     alignment: alignment ?? this.alignment,
     dismissible: dismissible ?? this.dismissible,

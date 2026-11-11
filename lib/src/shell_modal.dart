@@ -57,9 +57,13 @@ class _ShellModalState extends State<ShellModal> with WidgetsBindingObserver, Si
     if (front != null && front.dismissible) _r.turn(front.id, false);
   }
 
-  /// The dim follows: at once for one that comes at once, else with its way in or out.
-  void _fade() {
+  /// The dim follows: at once for one that comes at once, else with its way in or out, as long as it.
+  void _fade(ShellShown shown) {
     final front = _front;
+    final lead = front ?? shown.all.first;
+    _dim
+      ..duration = lead.transitionDuration ?? _r.transitionDuration
+      ..reverseDuration = lead.transitionReverseDuration;
     if (front != null && !_r.animates(front)) {
       _dim.value = 1;
     } else if (front != null) {
@@ -79,7 +83,7 @@ class _ShellModalState extends State<ShellModal> with WidgetsBindingObserver, Si
       _dim.value = 0;
       return child;
     }
-    _fade();
+    _fade(shown);
     // Android's predictive back closes the app by itself when no page can go back; while one shows, back has to come
     // here. After the frame, as the pages underneath set it too.
     if (_blocked) WidgetsBinding.instance.addPostFrameCallback((_) => SystemNavigator.setFrameworkHandlesBack(true));
@@ -106,7 +110,13 @@ class _ShellModalState extends State<ShellModal> with WidgetsBindingObserver, Si
         Positioned.fill(
           child: IgnorePointer(
             ignoring: !_blocked,
-            child: FadeTransition(opacity: _dim, child: _frame(shown)?.call(context, group) ?? group),
+            child: FadeTransition(
+              opacity: CurvedAnimation(
+                parent: _dim,
+                curve: (_front ?? shown.all.first).transitionCurve ?? _r.transitionCurve,
+              ),
+              child: _frame(shown)?.call(context, group) ?? group,
+            ),
           ),
         ),
       ],
