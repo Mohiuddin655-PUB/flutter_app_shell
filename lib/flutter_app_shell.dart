@@ -4,6 +4,7 @@ library;
 
 export 'src/app_shell.dart';
 export 'src/shell_content.dart';
+export 'src/shell_extension.dart';
 export 'src/shell_presets.dart';
 export 'src/shell_slot.dart';
 export 'src/ui/shell_dim.dart';

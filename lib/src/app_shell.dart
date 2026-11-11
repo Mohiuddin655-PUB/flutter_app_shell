@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import 'shell_content.dart';
 import 'shell_entry.dart';
+import 'shell_extension.dart';
 import 'shell_floating.dart';
 import 'shell_header.dart';
 import 'shell_modal.dart';
@@ -19,6 +20,7 @@ class AppShell extends StatefulWidget {
   const AppShell({
     super.key,
     this.contents = const [],
+    this.extensions = const [],
     this.looks = const {},
     this.modalFrame,
     this.layers = const [],
@@ -37,6 +39,9 @@ class AppShell extends StatefulWidget {
 
   /// Added when the shell first shows, in this order; more come and go with [add] and [remove].
   final List<ShellContent> contents;
+
+  /// Outside sources that show through the shell (a notifications package's banners), attached while it is.
+  final List<ShellExtension> extensions;
 
   /// Looks by tag, for contents that name one instead of a builder; more with [look].
   final Map<String, ShellLookBuilder> looks;
@@ -139,6 +144,17 @@ class _AppShellState extends State<AppShell> {
       ..transitionCurve = widget.transitionCurve;
     widget.looks.forEach(AppShell.look);
     widget.contents.forEach(AppShell.add);
+    for (final extension in widget.extensions) {
+      extension.attach();
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final extension in widget.extensions) {
+      extension.detach();
+    }
+    super.dispose();
   }
 
   ShellLayout _layout(ShellSlot slot) =>

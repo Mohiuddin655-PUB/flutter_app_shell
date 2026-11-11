@@ -11,3 +11,5 @@
   transition.
 * Any content at any edge, corner or the middle by `alignment`, sliding in from it (`ShellTransition.slide`) and
   dragged away towards it; `copyWith` gives any kind any setting.
+* `ShellExtension`: an outside source (a notifications package's in-app banners) shows through the shell, attached
+  while it is.

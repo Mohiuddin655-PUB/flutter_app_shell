@@ -37,6 +37,9 @@ package's default ones.
   (dim or barrier) over the shell's.
 - **Popups**: back stays with a popup (the pages underneath are left alone); a `dismissible` one closes on back or a
   tap outside. `AppShell.navigator` opens a page from one.
+- **Extensions**: an outside source shows through the shell (`AppShell(extensions:)`, a `ShellExtension`): a
+  notifications package's in-app banners, say, which it presents, holds and hides while the package keeps deciding
+  when a notification shows in the app and when the phone shows it; the shell stays free of that package.
 - **Light**: a page with nothing to show has nothing of the shell's own around it; a hidden content builds nothing.
 
 ## What it looks like
