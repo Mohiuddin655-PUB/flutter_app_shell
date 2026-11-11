@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_app_shell/flutter_app_shell.dart';
 
 import 'example_contents.dart';
+import 'example_more.dart';
 
 var _messages = 0;
 
@@ -38,7 +39,17 @@ class ExamplePage extends StatelessWidget {
           final n = ++_messages;
           final who = ['Maya', 'Rafi', 'Lena'][n % 3];
           _present(
-            ShellPresets.notification(id: 'message_$n', look: 'message', data: (who, 'Message $n: around later?')),
+            // Dragged sideways, its own way, instead of up.
+            ShellContent(
+              id: 'message_$n',
+              slot: ShellSlot.top,
+              look: 'message',
+              data: (who, 'Message $n: around later?'),
+              duration: const Duration(seconds: 5),
+              swipeable: true,
+              swipeDirection: DismissDirection.horizontal,
+              transition: ShellTransition.slideDown,
+            ),
           );
         },
       ),
@@ -98,6 +109,8 @@ class ExamplePage extends StatelessWidget {
           _present(ShellPresets.bottomSheet(id: 'share', look: ShellLooks.sheet, data: message));
         },
       ),
+      // The app taking over.
+      ...ExampleMore.buttons,
       if (onLayout != null) ('Banners as ${layout == ShellLayout.list ? 'a stack' : 'a list'}', onLayout!),
       if (onLayout != null) ('Open shop', () => Navigator.of(context).pushNamed('shop')),
     ];

@@ -9,6 +9,9 @@ typedef ShellLookBuilder = Widget Function(BuildContext context, ShellContent co
 /// How a content comes in and goes out, from [animation] (0 gone, 1 in; it runs back on the way out).
 typedef ShellTransitionBuilder = Widget Function(BuildContext context, Animation<double> animation, Widget child);
 
+/// A slot laid out the app's own way: [entries] are its contents as they show (and go), highest priority first.
+typedef ShellLayoutBuilder = Widget Function(BuildContext context, List<Widget> entries);
+
 /// One popup, banner or strip the [AppShell] shows: where ([slot]), on which [pages], when ([when], told by
 /// [listenable]), before which others ([priority]) and what: its own [builder], or the look registered under its
 /// [look] tag, drawing its [data].
@@ -37,6 +40,8 @@ class ShellContent {
     this.alignment,
     this.dismissible = false,
     this.swipeable = false,
+    this.swipeDirection,
+    this.frame,
   }) : assert(builder != null || look != null, 'A content needs a builder or a look.');
 
   /// Unique: `AppShell.show(id)` and the others find it by this.
@@ -51,7 +56,8 @@ class ShellContent {
   /// another tag, and a new look registered under a tag changes every content that names it.
   final String? look;
 
-  /// What its look draws (a message, an icon, an action…).
+  /// What its look draws (a message, an icon, an action…); `AppShell.update(id, data)` changes it while it shows, and
+  /// its builder reads it with `AppShell.dataOf(context)`.
   final Object? data;
 
   /// Higher shows first; the same priority keeps the order they were added in.
@@ -100,4 +106,66 @@ class ShellContent {
   /// Dragging it away hides it (up at the top, down at the bottom, sideways elsewhere), and holding it keeps its
   /// [duration] from running out until it is let go.
   final bool swipeable;
+
+  /// Which way dragging it hides it; null takes its slot's (up at the top, down at the bottom, sideways elsewhere).
+  final DismissDirection? swipeDirection;
+
+  /// [ShellSlot.modal]: its own dim or barrier behind it, over the shell's `modalFrame`.
+  final TransitionBuilder? frame;
+
+  /// This content with some of it changed: any kind (a preset's toast, popup or sheet) takes any setting, as
+  /// `ShellPresets.popup(…).copyWith(duration: …, swipeable: true)`.
+  ShellContent copyWith({
+    String? id,
+    ShellSlot? slot,
+    WidgetBuilder? builder,
+    String? look,
+    Object? data = _keep,
+    int? priority,
+    Set<String>? pages,
+    Set<String>? except,
+    bool Function()? when,
+    Listenable? listenable,
+    bool? shown,
+    double Function(BuildContext context)? overlap,
+    Duration? duration,
+    ShellTransition? transition,
+    ShellTransitionBuilder? transitionBuilder,
+    Duration? transitionDuration,
+    Curve? transitionCurve,
+    Alignment? alignment,
+    bool? dismissible,
+    bool? swipeable,
+    DismissDirection? swipeDirection,
+    TransitionBuilder? frame,
+  }) => ShellContent(
+    id: id ?? this.id,
+    slot: slot ?? this.slot,
+    builder: builder ?? this.builder,
+    look: look ?? this.look,
+    data: identical(data, _keep) ? this.data : data,
+    priority: priority ?? this.priority,
+    pages: pages ?? this.pages,
+    except: except ?? this.except,
+    when: when ?? this.when,
+    listenable: listenable ?? this.listenable,
+    shown: shown ?? this.shown,
+    overlap: overlap ?? this.overlap,
+    duration: duration ?? this.duration,
+    transition: transition ?? this.transition,
+    transitionBuilder: transitionBuilder ?? this.transitionBuilder,
+    transitionDuration: transitionDuration ?? this.transitionDuration,
+    transitionCurve: transitionCurve ?? this.transitionCurve,
+    alignment: alignment ?? this.alignment,
+    dismissible: dismissible ?? this.dismissible,
+    swipeable: swipeable ?? this.swipeable,
+    swipeDirection: swipeDirection ?? this.swipeDirection,
+    frame: frame ?? this.frame,
+  );
+
+  /// [copyWith] keeps the data unless given some (null too).
+  static const _keep = Object();
+
+  /// The same content drawing [data] instead: what a look is given once `AppShell.update` changed it.
+  ShellContent withData(Object? data) => copyWith(data: data);
 }

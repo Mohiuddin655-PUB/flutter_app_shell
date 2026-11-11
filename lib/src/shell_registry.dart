@@ -1,9 +1,19 @@
-import 'package:flutter/foundation.dart' show mergeSort;
+import 'dart:async' show Completer;
+
+import 'package:flutter/foundation.dart' show ValueListenable, mergeSort;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'shell_content.dart';
 import 'shell_slot.dart';
+
+/// A shown content's time, driven from the app.
+abstract interface class ShellTimer {
+  void pause();
+  void resume();
+  void restart();
+  void extend(Duration by);
+}
 
 /// Every content the shell knows, their switches and the pages open now. One for the whole app; reached through
 /// `AppShell`'s static members.
@@ -33,6 +43,26 @@ class ShellRegistry extends ChangeNotifier {
       c.transitionBuilder ?? (c.transition == null ? transitionBuilder : null);
   ShellTransition transitionOf(ShellContent c) => c.transition ?? transition;
 
+  /// Where it sits: its own `alignment`, else its slot's place (the top, the bottom, the middle of the screen).
+  Alignment alignmentOf(ShellContent c) =>
+      c.alignment ??
+      switch (c.slot) {
+        ShellSlot.top || ShellSlot.header => Alignment.topCenter,
+        ShellSlot.bottom => Alignment.bottomCenter,
+        ShellSlot.modal => Alignment.center,
+      };
+
+  /// Dragged away to the edge it sits at: up at the top, down at the bottom, to its side at a side; sideways in the
+  /// middle. Its own `swipeDirection` wins.
+  DismissDirection swipeDirectionOf(ShellContent c, TextDirection text) {
+    final own = c.swipeDirection;
+    if (own != null) return own;
+    final at = alignmentOf(c);
+    if (at.y != 0) return at.y < 0 ? DismissDirection.up : DismissDirection.down;
+    if (at.x == 0) return DismissDirection.horizontal;
+    return (at.x < 0) == (text == TextDirection.ltr) ? DismissDirection.endToStart : DismissDirection.startToEnd;
+  }
+
   /// It comes and goes with an animation, so it stays while it goes.
   bool animates(ShellContent c) => transitionBuilderOf(c) != null || transitionOf(c) != ShellTransition.none;
 
@@ -49,26 +79,50 @@ class ShellRegistry extends ChangeNotifier {
     _changed();
   }
 
-  void remove(String id) {
+  void remove(String id, [Object? result]) {
     _presented.remove(id);
     _switches.remove(id);
+    _results.remove(id)?.complete(result);
+    _data.remove(id);
     if (_contents.remove(id) != null) _changed();
   }
 
-  /// Shown with [present]: removed again once hidden.
+  /// Shown with [present]: removed again once hidden, its result told to who presented it.
   final _presented = <String>{};
+  final _results = <String, Completer<Object?>>{};
 
-  void present(ShellContent content) {
+  Future<T?> present<T>(ShellContent content) {
+    // The same id again: the one before ends with no result.
+    _results.remove(content.id)?.complete(null);
+    final done = Completer<Object?>();
+    _results[content.id] = done;
+    _data.remove(content.id);
     _presented.add(content.id);
     _contents[content.id] = content;
     _switches[content.id] = true;
     _changed();
+    return done.future.then((result) => result is T ? result : null);
   }
+
+  /// Data changed while it shows ([update]), by id; a content listens to its own.
+  final _data = <String, ValueNotifier<Object?>>{};
+
+  ValueListenable<Object?> dataOf(ShellContent c) => _data.putIfAbsent(c.id, () => ValueNotifier(c.data));
+
+  void update(String id, Object? data) {
+    final content = _contents[id];
+    if (content == null) return;
+    final notifier = _data.putIfAbsent(id, () => ValueNotifier(content.data));
+    _safely(() => notifier.value = data);
+  }
+
+  /// The timers of the contents showing with a duration, by id.
+  final timers = <String, ShellTimer>{};
 
   bool isOn(String id) => _switches[id] ?? _contents[id]?.shown ?? false;
 
-  void turn(String id, bool on) {
-    if (!on && _presented.contains(id)) return remove(id);
+  void turn(String id, bool on, [Object? result]) {
+    if (!on && _presented.contains(id)) return remove(id, result);
     if (isOn(id) == on) return;
     _switches[id] = on;
     _changed();

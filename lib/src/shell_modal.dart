@@ -10,9 +10,10 @@ import 'shell_slot_view.dart';
 /// The modal slot over [child]: while a content shows, [frame] (the dim behind it) holds it, the pages underneath are
 /// left out of the screen reader and back belongs to nothing under it.
 class ShellModal extends StatefulWidget {
-  const ShellModal({super.key, required this.layout, required this.child, this.frame});
+  const ShellModal({super.key, required this.layout, required this.child, this.frame, this.builder});
 
   final ShellLayout layout;
+  final ShellLayoutBuilder? builder;
   final TransitionBuilder? frame;
   final Widget child;
 
@@ -68,6 +69,9 @@ class _ShellModalState extends State<ShellModal> with WidgetsBindingObserver, Si
     }
   }
 
+  /// The dim of the one in front (or the last going out), else the shell's.
+  TransitionBuilder? _frame(ShellShown shown) => (_front ?? shown.all.first).frame ?? widget.frame;
+
   Widget _over(BuildContext context, ShellShown shown, Widget child) {
     _front = shown.showing.firstOrNull;
     // Nothing shows, nor goes out: the pages alone, with nothing of the slot's own around them.
@@ -85,7 +89,13 @@ class _ShellModalState extends State<ShellModal> with WidgetsBindingObserver, Si
       fit: StackFit.expand,
       children: [
         GestureDetector(behavior: HitTestBehavior.opaque, onTap: _dismiss),
-        ShellGroup(shown: shown, layout: widget.layout, alignment: Alignment.center, fit: StackFit.expand),
+        ShellGroup(
+          shown: shown,
+          layout: widget.layout,
+          builder: widget.builder,
+          alignment: Alignment.center,
+          fit: StackFit.expand,
+        ),
       ],
     );
     return Stack(
@@ -96,7 +106,7 @@ class _ShellModalState extends State<ShellModal> with WidgetsBindingObserver, Si
         Positioned.fill(
           child: IgnorePointer(
             ignoring: !_blocked,
-            child: FadeTransition(opacity: _dim, child: widget.frame?.call(context, group) ?? group),
+            child: FadeTransition(opacity: _dim, child: _frame(shown)?.call(context, group) ?? group),
           ),
         ),
       ],

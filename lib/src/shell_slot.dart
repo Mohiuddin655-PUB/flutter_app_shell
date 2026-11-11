@@ -25,5 +25,19 @@ enum ShellLayout {
   stack,
 }
 
-/// How a content comes in when it starts to show.
-enum ShellTransition { none, fade, scale, slideUp, slideDown }
+/// How a content comes in when it starts to show, and goes out.
+enum ShellTransition {
+  none,
+  fade,
+  scale,
+
+  /// From the edge it sits at (its `alignment`): from the top for one at the top, from the left for one at the left;
+  /// one in the middle scales in.
+  slide,
+
+  /// From the bottom, the top, the left or the right.
+  slideUp,
+  slideDown,
+  slideRight,
+  slideLeft,
+}

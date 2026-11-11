@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 import '../app_shell.dart';
 import '../shell_content.dart';
 import 'shell_message.dart';
@@ -20,7 +22,8 @@ abstract final class ShellLooks {
     toast: (context, c) => ShellToastView(_message(c)),
     snackbar: (context, c) => ShellSnackbarView(_message(c)),
     notification: (context, c) => ShellNotificationView(_message(c)),
-    popup: (context, c) => ShellPopupView(_message(c), onClose: () => AppShell.hide(c.id)),
+    popup: (context, c) =>
+        ShellPopupView(_message(c), alignment: c.alignment ?? Alignment.center, onClose: () => AppShell.hide(c.id)),
     sheet: (context, c) => ShellSheetView(_message(c)),
   };
 }

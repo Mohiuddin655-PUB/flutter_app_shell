@@ -10,6 +10,10 @@ package's default ones.
 
 - **Slots**: `modal` (over everything, the pages dimmed), `header` (at the top, the pages moved down under it),
   `top` and `bottom` (floating).
+- **Any edge**: every kind sits at any edge, corner or the middle by its `alignment`, slides in from that edge
+  (`ShellTransition.slide`) and is dragged away towards it. Floating ones at the same place are laid out together.
+- **Every kind takes every setting**: `ShellPresets` gives the usual ones, and `copyWith` changes anything on any of
+  them (a popup with a toast's time and drag, a toast with a popup's dim…).
 - **Pages**: a content shows only on its `pages` (and every page opened over them), never on its `except`. Pages are
   route names, through `AppShell.observer`, or marked with `AppShell.enter` / `leave`.
 - **Order**: highest `priority` first, then the order they were added. Each slot's layout is a `queue` (one at a
@@ -22,10 +26,15 @@ package's default ones.
 - **Default UI**: `ShellLooks.defaults` (toast, snackbar, notification, popup, sheet) draws a `ShellMessage`;
   `ShellDim.frame` dims behind popups; `ShellTimeBar` shows the time left.
 - **Animated in and out**: a ready `transition` (fade, scale, slide up or down) or the app's own
-  `transitionBuilder`, with its duration and curve, per content or for the whole shell. One that goes stays until
+  `transitionBuilder`, with its duration and curve, per content (presets too) or for the whole shell. One that goes stays until
   its way out ends.
 - **Timed**: a `duration` hides it by itself; `AppShell.progressOf(context)` gives its time so far, 0 to 1, to draw.
-  `swipeable` ones are dragged away, and held to stop the time.
+  `swipeable` ones are dragged away (their `swipeDirection`, or their slot's), and held to stop the time. The app
+  drives it too: `AppShell.pause`, `resume`, `restart` and `extend`.
+- **Data both ways**: `AppShell.present` returns a future with what `AppShell.hide(id, result)` was given (a popup's
+  answer); `AppShell.update(id, data)` changes a content's data while it shows, read with `AppShell.dataOf(context)`.
+- **The app's own layout**: `AppShell(layoutBuilders:)` lays a slot out the app's way; a popup brings its own `frame`
+  (dim or barrier) over the shell's.
 - **Popups**: back stays with a popup (the pages underneath are left alone); a `dismissible` one closes on back or a
   tap outside. `AppShell.navigator` opens a page from one.
 - **Light**: a page with nothing to show has nothing of the shell's own around it; a hidden content builds nothing.
@@ -63,6 +72,13 @@ MaterialApp(
     child: child!,
   ),
 );
+
+// A popup's answer:
+final choice = await AppShell.present<String>(ShellPresets.popup(id: 'ask', builder: (_) => const AskDialog()));
+// …where AskDialog's buttons call AppShell.hide('ask', 'Coffee').
+
+// Progress while it shows:
+AppShell.update('upload', 60);
 
 // Anywhere, from a button:
 AppShell.present(ShellPresets.toast(id: 'saved', look: 'success', data: 'Saved'));

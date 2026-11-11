@@ -16,6 +16,7 @@ class ShellGroup extends StatelessWidget {
     this.stackOffset = 8,
     this.alignment = Alignment.topCenter,
     this.fit = StackFit.loose,
+    this.builder,
   });
 
   final ShellShown shown;
@@ -30,12 +31,17 @@ class ShellGroup extends StatelessWidget {
   /// [ShellLayout.queue]: how its contents size (the modal's fill the screen).
   final StackFit fit;
 
+  /// The app's own layout, over [layout].
+  final ShellLayoutBuilder? builder;
+
   Widget _one(ShellContent c) =>
       ShellEntry(key: ObjectKey(c), content: c, leaving: shown.leaving.contains(c), onGone: shown.onGone);
 
   @override
   Widget build(BuildContext context) {
     if (shown.isEmpty) return const SizedBox.shrink();
+    final custom = builder;
+    if (custom != null) return custom(context, [for (final c in shown.all) _one(c)]);
     switch (layout) {
       case ShellLayout.queue:
         // The first that shows, over those still going out (in one Stack throughout, so it never starts again).

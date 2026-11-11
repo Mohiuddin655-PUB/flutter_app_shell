@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_app_shell/flutter_app_shell.dart';
 
+import 'example_pill.dart';
+
 /// The example's registered contents, and its own looks beside the package's.
 abstract final class ExampleContents {
   /// Data a content follows: the header shows while this is true.
@@ -110,11 +112,11 @@ abstract final class ExampleContents {
   static const looks = {'success': success, 'error': error, 'message': message};
 
   static Widget success(BuildContext context, ShellContent c) =>
-      _Pill(c.data as String, Icons.check_circle, Colors.black87, Colors.greenAccent);
+      ExamplePill(c.data as String, Icons.check_circle, Colors.black87, Colors.greenAccent);
   static Widget error(BuildContext context, ShellContent c) =>
-      _Pill(c.data as String, Icons.error, Colors.red.shade700, Colors.white);
+      ExamplePill(c.data as String, Icons.error, Colors.red.shade700, Colors.white);
   static Widget successOutlined(BuildContext context, ShellContent c) =>
-      _Pill(c.data as String, Icons.verified, Colors.green.shade600, Colors.white);
+      ExamplePill(c.data as String, Icons.verified, Colors.green.shade600, Colors.white);
 
   /// A new message, as a chat app shows it: who and what; a tap opens the shop (as it would open the chat).
   static Widget message(BuildContext context, ShellContent c) {
@@ -146,58 +148,6 @@ abstract final class ExampleContents {
               // The package's time bar, in the app's own look.
               const ShellTimeBar(color: Colors.amber),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A toast as a pill, its time as a ring around its icon (from `AppShell.progressOf`).
-class _Pill extends StatelessWidget {
-  const _Pill(this.text, this.icon, this.color, this.iconColor);
-
-  final String text;
-  final IconData icon;
-  final Color color;
-  final Color iconColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final progress = AppShell.progressOf(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Material(
-          color: color,
-          shape: const StadiumBorder(),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    if (progress != null)
-                      SizedBox.square(
-                        dimension: 32,
-                        child: AnimatedBuilder(
-                          animation: progress,
-                          builder: (_, _) => CircularProgressIndicator(
-                            value: 1 - progress.value,
-                            strokeWidth: 2.5,
-                            color: Colors.white70,
-                          ),
-                        ),
-                      ),
-                    Icon(icon, color: iconColor),
-                  ],
-                ),
-                const SizedBox(width: 8),
-                Text(text, style: const TextStyle(color: Colors.white)),
-              ],
-            ),
           ),
         ),
       ),

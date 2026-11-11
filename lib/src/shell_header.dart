@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import 'shell_content.dart';
 import 'shell_group.dart';
 import 'shell_slot.dart';
 import 'shell_slot_view.dart';
@@ -10,6 +11,7 @@ import 'shell_slot_view.dart';
 /// the first one's `overlap`), with that much less height; they slide back up as the last one goes.
 class ShellHeader extends StatefulWidget {
   const ShellHeader({
+    this.builder,
     super.key,
     required this.layout,
     required this.duration,
@@ -18,6 +20,7 @@ class ShellHeader extends StatefulWidget {
   });
 
   final ShellLayout layout;
+  final ShellLayoutBuilder? builder;
   final Duration duration;
   final Curve curve;
   final Widget child;
@@ -116,7 +119,7 @@ class _ShellHeaderState extends State<ShellHeader> with SingleTickerProviderStat
                     heightFactor: t,
                     child: KeyedSubtree(
                       key: _header,
-                      child: ShellGroup(shown: _shown!, layout: widget.layout),
+                      child: ShellGroup(shown: _shown!, layout: widget.layout, builder: widget.builder),
                     ),
                   ),
                 ),

@@ -5,3 +5,9 @@
 * Toasts, snackbars, in-app notifications, popups and bottom sheets (`ShellPresets`), shown once with
   `AppShell.present`; timed ones dragged away or held, their time from `AppShell.progressOf`.
 * Looks by tag, the default ones in `ShellLooks`; transitions in and out, the app's own or ready ones.
+* `present` returns the result `hide(id, result)` was given; `update(id, data)` and `dataOf(context)` change and read
+  a content's data while it shows; `pause`, `resume`, `restart` and `extend` drive its time.
+* `layoutBuilders` per slot, `swipeDirection` and a modal's own `frame` per content; presets take their own
+  transition.
+* Any content at any edge, corner or the middle by `alignment`, sliding in from it (`ShellTransition.slide`) and
+  dragged away towards it; `copyWith` gives any kind any setting.

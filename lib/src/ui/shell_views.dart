@@ -40,23 +40,29 @@ class ShellToastView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final on = Theme.of(context).colorScheme.onInverseSurface;
+    // As big as the toast, not its slot, so toasts at the left, the middle and the right of a row stay apart; its time
+    // bar as wide as its text.
     return Center(
-      child: _Card(
-        radius: 40,
-        onTap: message.onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (message.leading != null || message.icon != null) ...[
-                message.leading ?? Icon(message.icon, color: on, size: 20),
-                const SizedBox(width: 10),
+      widthFactor: 1,
+      heightFactor: 1,
+      child: IntrinsicWidth(
+        child: _Card(
+          radius: 40,
+          onTap: message.onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (message.leading != null || message.icon != null) ...[
+                  message.leading ?? Icon(message.icon, color: on, size: 20),
+                  const SizedBox(width: 10),
+                ],
+                Flexible(
+                  child: Text(message.title, style: TextStyle(color: on)),
+                ),
               ],
-              Flexible(
-                child: Text(message.title, style: TextStyle(color: on)),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -115,27 +121,29 @@ class ShellNotificationView extends StatelessWidget {
 
 /// A popup in the middle: its title, body and action ([onClose] for OK when it has none).
 class ShellPopupView extends StatelessWidget {
-  const ShellPopupView(this.message, {super.key, required this.onClose});
+  const ShellPopupView(this.message, {super.key, required this.onClose, this.alignment = Alignment.center});
 
   final ShellMessage message;
+
+  /// Where it sits: the middle, an edge or a corner.
+  final Alignment alignment;
   final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: AlertDialog(
-        icon: message.icon == null ? null : Icon(message.icon),
-        title: Text(message.title),
-        content: message.body == null ? null : Text(message.body!),
-        actions: [
-          if (message.action != null)
-            TextButton(onPressed: onClose, child: Text(MaterialLocalizations.of(context).cancelButtonLabel)),
-          FilledButton(
-            onPressed: message.onAction ?? onClose,
-            child: Text(message.action ?? MaterialLocalizations.of(context).okButtonLabel),
-          ),
-        ],
-      ),
+    return AlertDialog(
+      alignment: alignment,
+      icon: message.icon == null ? null : Icon(message.icon),
+      title: Text(message.title),
+      content: message.body == null ? null : Text(message.body!),
+      actions: [
+        if (message.action != null)
+          TextButton(onPressed: onClose, child: Text(MaterialLocalizations.of(context).cancelButtonLabel)),
+        FilledButton(
+          onPressed: message.onAction ?? onClose,
+          child: Text(message.action ?? MaterialLocalizations.of(context).okButtonLabel),
+        ),
+      ],
     );
   }
 }
@@ -184,12 +192,4 @@ class ShellSheetView extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The default dim behind a modal (`AppShell(modalFrame: ShellDim.frame)`), with the Material its text needs.
-abstract final class ShellDim {
-  static Widget frame(BuildContext context, Widget? child) => Material(
-    type: MaterialType.transparency,
-    child: ColoredBox(color: Colors.black54, child: child),
-  );
 }
