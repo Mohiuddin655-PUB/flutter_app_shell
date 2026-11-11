@@ -1,3 +1,4 @@
+import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/widgets.dart';
 
 import 'shell_content.dart';
@@ -69,7 +70,13 @@ class _ShellEntryState extends State<ShellEntry> with TickerProviderStateMixin i
   }
 
   void _settled(AnimationStatus status) {
-    if (status == AnimationStatus.dismissed && widget.leaving) widget.onGone?.call(_c);
+    if (status != AnimationStatus.dismissed || !widget.leaving) return;
+    // Out at once (already out, or no time to go out in) while the slot is building: it is told after this frame.
+    if (WidgetsBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => widget.onGone?.call(_c));
+    } else {
+      widget.onGone?.call(_c);
+    }
   }
 
   @override
