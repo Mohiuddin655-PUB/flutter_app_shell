@@ -110,12 +110,15 @@ class _ShellModalState extends State<ShellModal> with WidgetsBindingObserver, Si
         Positioned.fill(
           child: IgnorePointer(
             ignoring: !_blocked,
-            child: FadeTransition(
-              opacity: CurvedAnimation(
-                parent: _dim,
-                curve: (_front ?? shown.all.first).transitionCurve ?? _r.transitionCurve,
+            // Its own Overlay: a text field in a popup or a sheet can be focused and selected above the pages.
+            child: Overlay.wrap(
+              child: FadeTransition(
+                opacity: CurvedAnimation(
+                  parent: _dim,
+                  curve: (_front ?? shown.all.first).transitionCurve ?? _r.transitionCurve,
+                ),
+                child: _frame(shown)?.call(context, group) ?? group,
               ),
-              child: _frame(shown)?.call(context, group) ?? group,
             ),
           ),
         ),

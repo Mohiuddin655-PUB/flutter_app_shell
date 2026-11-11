@@ -49,29 +49,32 @@ class ShellFloating extends StatelessWidget {
               padding: EdgeInsets.only(bottom: keyboard),
               child: MediaQuery(
                 data: media.removeViewInsets(removeBottom: true).removePadding(removeBottom: keyboard > 0),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    for (final MapEntry(key: at, value: contents) in places.entries)
-                      // Keyed by its place, so a place coming or going leaves the others' contents as they are.
-                      Align(
-                        key: ValueKey(at),
-                        alignment: at,
-                        child: SafeArea(
-                          top: safeArea,
-                          bottom: safeArea,
-                          left: safeArea,
-                          right: safeArea,
-                          child: ShellGroup(
-                            shown: ShellShown(all: contents, leaving: shown.leaving, onGone: shown.onGone),
-                            layout: layout,
-                            builder: builder,
-                            stackOffset: stackOffset,
-                            alignment: at,
+                // Its own Overlay: a text field in a content (a reply) can be focused and selected above the pages.
+                child: Overlay.wrap(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      for (final MapEntry(key: at, value: contents) in places.entries)
+                        // Keyed by its place, so a place coming or going leaves the others' contents as they are.
+                        Align(
+                          key: ValueKey(at),
+                          alignment: at,
+                          child: SafeArea(
+                            top: safeArea,
+                            bottom: safeArea,
+                            left: safeArea,
+                            right: safeArea,
+                            child: ShellGroup(
+                              shown: ShellShown(all: contents, leaving: shown.leaving, onGone: shown.onGone),
+                              layout: layout,
+                              builder: builder,
+                              stackOffset: stackOffset,
+                              alignment: at,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
