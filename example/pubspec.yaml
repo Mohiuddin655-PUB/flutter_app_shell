@@ -1,0 +1,18 @@
+name: flutter_app_shell_example
+description: "Popups, a header strip and banners on chosen pages, shown and hidden from buttons."
+publish_to: none
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_app_shell:
+    path: ..
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

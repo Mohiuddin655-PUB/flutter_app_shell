@@ -1,0 +1,146 @@
+import 'package:flutter/foundation.dart' show mergeSort;
+import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
+
+import 'shell_content.dart';
+import 'shell_slot.dart';
+
+/// Every content the shell knows, their switches and the pages open now. One for the whole app; reached through
+/// `AppShell`'s static members.
+class ShellRegistry extends ChangeNotifier {
+  ShellRegistry._();
+
+  static final i = ShellRegistry._();
+
+  /// In the order they were added.
+  final _contents = <String, ShellContent>{};
+  final _switches = <String, bool>{};
+
+  /// The pages open now: the routes' names and the pages marked with [enter].
+  final pages = ValueNotifier<Set<String>>(const {});
+  final _routes = <Route<dynamic>>[];
+  final _marks = <String>{};
+
+  late final observer = _ShellObserver(this);
+
+  /// The shell's way in and out for contents that set none (`AppShell(transition: …)`).
+  ShellTransition transition = ShellTransition.none;
+  ShellTransitionBuilder? transitionBuilder;
+  Duration transitionDuration = const Duration(milliseconds: 220);
+  Curve transitionCurve = Curves.easeOutCubic;
+
+  ShellTransitionBuilder? transitionBuilderOf(ShellContent c) =>
+      c.transitionBuilder ?? (c.transition == null ? transitionBuilder : null);
+  ShellTransition transitionOf(ShellContent c) => c.transition ?? transition;
+
+  /// It comes and goes with an animation, so it stays while it goes.
+  bool animates(ShellContent c) => transitionBuilderOf(c) != null || transitionOf(c) != ShellTransition.none;
+
+  /// The looks by tag; told when one is added or replaced, so every content using it redraws.
+  final looks = ValueNotifier<Map<String, ShellLookBuilder>>(const {});
+
+  void look(String tag, ShellLookBuilder builder) => _safely(() => looks.value = {...looks.value, tag: builder});
+
+  /// The app's navigator, for a content above it that opens a page.
+  NavigatorState? get navigator => observer.navigator;
+
+  void add(ShellContent content) {
+    _contents[content.id] = content;
+    _changed();
+  }
+
+  void remove(String id) {
+    _presented.remove(id);
+    _switches.remove(id);
+    if (_contents.remove(id) != null) _changed();
+  }
+
+  /// Shown with [present]: removed again once hidden.
+  final _presented = <String>{};
+
+  void present(ShellContent content) {
+    _presented.add(content.id);
+    _contents[content.id] = content;
+    _switches[content.id] = true;
+    _changed();
+  }
+
+  bool isOn(String id) => _switches[id] ?? _contents[id]?.shown ?? false;
+
+  void turn(String id, bool on) {
+    if (!on && _presented.contains(id)) return remove(id);
+    if (isOn(id) == on) return;
+    _switches[id] = on;
+    _changed();
+  }
+
+  void enter(String page) {
+    if (_marks.add(page)) _pagesChanged();
+  }
+
+  void leave(String page) {
+    if (_marks.remove(page)) _pagesChanged();
+  }
+
+  /// [slot]'s contents, whether they show or not: the slot listens to their data.
+  Iterable<ShellContent> inSlot(ShellSlot slot) => _contents.values.where((c) => c.slot == slot);
+
+  /// [slot]'s contents that show now, highest priority first, then in the order they were added (the sort is stable).
+  List<ShellContent> showing(ShellSlot slot) {
+    final open = pages.value;
+    bool onPage(ShellContent c) => (c.pages == null || c.pages!.any(open.contains)) && !c.except.any(open.contains);
+    final list = inSlot(slot).where((c) => isOn(c.id) && onPage(c) && (c.when?.call() ?? true)).toList();
+    mergeSort(list, compare: (a, b) => b.priority.compareTo(a.priority));
+    return list;
+  }
+
+  void _routesChanged(void Function(List<Route<dynamic>> routes) change) {
+    change(_routes);
+    _pagesChanged();
+  }
+
+  void _pagesChanged() {
+    final names = {for (final r in _routes) ?r.settings.name, ..._marks};
+    _safely(() => pages.value = names);
+  }
+
+  void _changed() => _safely(notifyListeners);
+
+  /// A navigator tells its observers while it builds, when nothing may rebuild: then after the frame.
+  void _safely(VoidCallback tell) {
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => tell());
+    } else {
+      tell();
+    }
+  }
+}
+
+/// Follows the navigator's routes, for [ShellContent.pages].
+class _ShellObserver extends NavigatorObserver {
+  _ShellObserver(this._registry);
+
+  final ShellRegistry _registry;
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _registry._routesChanged((r) => r.add(route));
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _registry._routesChanged((r) => r.remove(route));
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _registry._routesChanged((r) => r.remove(route));
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) => _registry._routesChanged((r) {
+    final at = oldRoute == null ? -1 : r.indexOf(oldRoute);
+    if (newRoute == null) {
+      if (at >= 0) r.removeAt(at);
+    } else if (at >= 0) {
+      r[at] = newRoute;
+    } else {
+      r.add(newRoute);
+    }
+  });
+}
