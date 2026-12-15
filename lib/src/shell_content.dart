@@ -40,6 +40,7 @@ class ShellContent {
     this.transitionCurve,
     this.alignment,
     this.dismissible = false,
+    this.onBack,
     this.swipeable = false,
     this.swipeDirection,
     this.frame,
@@ -107,6 +108,11 @@ class ShellContent {
   /// back does nothing while it shows.
   final bool dismissible;
 
+  /// [ShellSlot.modal]: back asks it first while it is in front; true when it dealt with back itself (closed something
+  /// of its own, such as a panel or a question over it), so it stays and nothing else happens. False leaves back to
+  /// [dismissible].
+  final bool Function()? onBack;
+
   /// Dragging it away hides it (up at the top, down at the bottom, sideways elsewhere), and holding it keeps its
   /// [duration] from running out until it is let go.
   final bool swipeable;
@@ -140,6 +146,7 @@ class ShellContent {
     Curve? transitionCurve,
     Alignment? alignment,
     bool? dismissible,
+    bool Function()? onBack,
     bool? swipeable,
     DismissDirection? swipeDirection,
     TransitionBuilder? frame,
@@ -164,6 +171,7 @@ class ShellContent {
     transitionCurve: transitionCurve ?? this.transitionCurve,
     alignment: alignment ?? this.alignment,
     dismissible: dismissible ?? this.dismissible,
+    onBack: onBack ?? this.onBack,
     swipeable: swipeable ?? this.swipeable,
     swipeDirection: swipeDirection ?? this.swipeDirection,
     frame: frame ?? this.frame,

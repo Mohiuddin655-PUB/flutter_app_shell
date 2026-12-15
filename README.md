@@ -36,7 +36,8 @@ package's default ones.
 - **The app's own layout**: `AppShell(layoutBuilders:)` lays a slot out the app's way; a popup brings its own `frame`
   (dim or barrier) over the shell's.
 - **Popups**: back stays with a popup (the pages underneath are left alone); a `dismissible` one closes on back or a
-  tap outside. `AppShell.navigator` opens a page from one.
+  tap outside. Its `onBack` is asked first, so a popup with a panel or question of its own closes that on back and
+  stays. `AppShell.navigator` opens a page from one.
 - **Extensions**: an outside source shows through the shell (`AppShell(extensions:)`, a `ShellExtension`): a
   notifications package's in-app banners, say, which it presents, holds and hides while the package keeps deciding
   when a notification shows in the app and when the phone shows it; the shell stays free of that package.

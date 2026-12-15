@@ -45,9 +45,12 @@ class _ShellModalState extends State<ShellModal> with WidgetsBindingObserver, Si
 
   bool get _blocked => _front != null;
 
-  /// Back hides the one in front when it may be dismissed, and otherwise does nothing while one shows.
+  /// Back goes to the one in front first ([ShellContent.onBack]); unless it dealt with it, back hides it when it may be
+  /// dismissed, and otherwise does nothing while one shows.
   @override
   Future<bool> didPopRoute() async {
+    final dealt = _front?.onBack?.call() ?? false;
+    if (dealt) return true;
     _dismiss();
     return _blocked;
   }

@@ -1,3 +1,8 @@
+## 1.0.1
+
+* A modal's `onBack` is asked first when back is pressed: one with something of its own open over it (a panel, a
+  question) closes that and stays, rather than going as a whole.
+
 ## 1.0.0
 
 * `AppShell` around every page: modal, header, top and bottom slots; contents by page, priority, data and switch;

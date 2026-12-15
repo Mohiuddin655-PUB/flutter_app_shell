@@ -1,6 +1,6 @@
 name: flutter_app_shell
 description: "One place around every page that decides which popup, sheet, banner, toast, snackbar or in-app notification shows, on which page and when; the app gives the look or takes the defaults."
-version: 1.0.0
+version: 1.0.1
 repository: https://github.com/Mohiuddin655-PUB/flutter_app_shell
 
 environment:
