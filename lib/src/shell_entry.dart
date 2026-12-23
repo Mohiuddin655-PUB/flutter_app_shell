@@ -194,8 +194,9 @@ class _ShellEntryState extends State<ShellEntry> with TickerProviderStateMixin i
     );
     if (_c.swipeable) child = _swipeable(child);
     child = _transition(child);
-    // On its way out it takes no tap.
-    if (widget.leaving) child = IgnorePointer(child: child);
+    // On its way out it takes no tap. Always there, only switched: wrapping it then would build the content anew, which
+    // would start over (a page swiped part way off coming back whole) as it goes.
+    child = IgnorePointer(ignoring: widget.leaving, child: child);
     // In the modal slot it places itself; a floating slot places each by its alignment.
     final alignment = _c.alignment;
     return alignment == null || _c.slot != ShellSlot.modal ? child : Align(alignment: alignment, child: child);
